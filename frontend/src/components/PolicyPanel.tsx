@@ -1,5 +1,13 @@
 import type { Dataset, PolicyInfo, PolicyName, WeightConfig } from "../api/types";
 
+const POLICY_LABELS: Record<PolicyName, string> = {
+  fifo: "First Come, First Served",
+  sjf: "Shortest Job First",
+  urgency: "Urgency First",
+  wspt: "Weighted Shortest Processing Time",
+  optimal: "Optimal Scheduling"
+};
+
 interface Props {
   dataset: Dataset | null;
   policies: PolicyInfo[];
@@ -19,7 +27,7 @@ export function PolicyPanel({ dataset, policies, selected, onSelected, weights, 
 
   return (
     <section className="panel">
-      <h2>2. Policies &amp; weights</h2>
+      <h2>2. Scheduling Policies &amp; Weights</h2>
       {policies.map((p) => (
         <label key={p.name} className="row" title={p.description}>
           <input
@@ -28,7 +36,7 @@ export function PolicyPanel({ dataset, policies, selected, onSelected, weights, 
             disabled={tooBig(p)}
             onChange={() => toggle(p.name)}
           />
-          <b>{p.name}</b> <span className="muted">{p.description}</span>
+          <b>{POLICY_LABELS[p.name]}</b> <span className="muted">{p.description}</span>
         </label>
       ))}
 
