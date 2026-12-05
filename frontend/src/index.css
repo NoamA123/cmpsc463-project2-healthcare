@@ -1,7 +1,26 @@
+
+/* ------------------------------
+   GLOBAL THEME
+------------------------------ */
+
 :root {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #222;
-  background: #f6f7f9;
+  font-family: "Segoe UI", Arial, sans-serif;
+
+  --primary: #722f37;
+  --primary-dark: #481c23;
+  --accent: #a65360;
+  --background: #f8f5f5;
+  --surface: #ffffff;
+  --border: #e4d9db;
+  --text: #292426;
+  --muted: #75696c;
+
+  color: var(--text);
+  background: var(--background);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -9,138 +28,328 @@ body {
 }
 
 main {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 1rem 1.5rem 3rem;
+  padding: 2rem 2rem 3rem;
 }
 
 h1 {
-  margin-bottom: 0.2rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.9rem;
 }
 
 h2 {
-  font-size: 1.1rem;
-  margin-top: 0;
+  color: var(--primary-dark);
+  font-size: 1.15rem;
+  margin: 0 0 1.25rem;
 }
 
 .muted {
-  color: #666;
-  font-size: 0.9em;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
 }
+
+/* ------------------------------
+   HEADER
+------------------------------ */
+
+.dashboard-header {
+  background: var(--primary);
+  color: white;
+  border-radius: 12px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-header h1 {
+  color: white;
+}
+
+.dashboard-header p {
+  color: #efdadf;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* ------------------------------
+   SUMMARY CARDS
+------------------------------ */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 6px #481c2308;
+}
+
+.stat-card span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stat-card h2 {
+  color: var(--primary);
+  font-size: 2rem;
+  margin: 0.5rem 0 0;
+}
+
+/* ------------------------------
+   PANELS
+------------------------------ */
 
 .controls {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .panel {
-  background: white;
-  border: 1px solid #e2e4e8;
-  border-radius: 8px;
-  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
   margin-top: 1rem;
   overflow-x: auto;
+  box-shadow: 0 3px 10px #481c2308;
 }
 
 .panel label {
   display: block;
-  margin: 0.4rem 0;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
 }
 
 .panel label.row {
   display: flex;
-  gap: 0.5rem;
-  align-items: baseline;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.75rem;
+  background: #faf7f7;
+  border: 1px solid #f0e7e9;
+  border-radius: 7px;
+  flex-wrap: wrap;
 }
 
 fieldset {
-  border: 1px solid #e2e4e8;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1.25rem 0;
+}
+
+legend {
+  color: var(--primary);
+  font-weight: 600;
+  padding: 0 0.5rem;
+}
+
+/* ------------------------------
+   INPUTS
+------------------------------ */
+
+input, select, button {
+  font: inherit;
+}
+
+input[type="number"], select {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  margin: 0.75rem 0;
+  background: white;
+  color: var(--text);
 }
 
 input[type="number"] {
-  width: 5rem;
-  margin-left: 0.4rem;
+  width: 6rem;
+  margin-left: 0.5rem;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #d9b5ba;
+  border-color: var(--primary);
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--primary);
 }
 
 input[type="range"] {
   display: block;
   width: 100%;
+  margin: 0.75rem 0;
 }
 
+input[type="file"] {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px dashed #c5a5aa;
+  border-radius: 8px;
+  background: #faf7f7;
+}
+
+/* ------------------------------
+   BUTTONS
+------------------------------ */
+
 button {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid #c8ccd2;
-  border-radius: 5px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
   background: white;
+  color: var(--primary);
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s;
+}
+
+button:hover {
+  background: #f2e5e7;
 }
 
 button.primary {
-  background: #4e79a7;
-  border-color: #4e79a7;
+  width: 100%;
+  background: var(--primary);
+  border-color: var(--primary);
   color: white;
+  padding: 0.85rem;
+}
+
+button.primary:hover {
+  background: var(--primary-dark);
 }
 
 button:disabled {
   opacity: 0.5;
-  cursor: default;
+  cursor: not-allowed;
+}
+
+/* ------------------------------
+   RESULTS AND TABLES
+------------------------------ */
+
+.empty-results {
+  text-align: center;
+  padding: 3rem;
+  border: 1px dashed #c5a5aa;
+}
+
+.empty-results h2 {
+  margin-bottom: 0.5rem;
 }
 
 .tabs {
   display: flex;
-  gap: 0.4rem;
-  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
 .tabs button.active {
-  background: #4e79a7;
+  background: var(--primary);
   color: white;
 }
 
 table {
+  width: 100%;
   border-collapse: collapse;
   margin-top: 1rem;
   font-size: 0.9rem;
 }
 
-th,
-td {
-  border: 1px solid #e2e4e8;
-  padding: 0.3rem 0.6rem;
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.85rem;
   text-align: right;
 }
 
 th {
-  background: #f0f2f5;
+  background: var(--primary);
+  color: white;
   text-align: center;
+}
+
+tr:hover td {
+  background: #faf5f6;
 }
 
 .legend {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.85rem;
-  margin-top: 0.4rem;
+  margin-top: 0.75rem;
 }
 
 .legend i {
   display: inline-block;
   width: 12px;
   height: 12px;
+  border-radius: 3px;
   vertical-align: middle;
 }
 
+/* ------------------------------
+   WARNINGS AND ERRORS
+------------------------------ */
+
 .warn {
-  color: #b35900;
+  color: #a16207;
 }
 
 .error {
-  background: #fdecea;
-  border: 1px solid #e15759;
-  color: #8a1c1c;
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 1rem;
+  border-radius: 8px;
   margin-top: 1rem;
+}
+
+/* ------------------------------
+   RESPONSIVE DESIGN
+------------------------------ */
+
+@media (max-width: 900px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  main {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-header {
+    padding: 1.25rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
 }
