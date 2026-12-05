@@ -65,6 +65,28 @@ export default function App() {
       {error && <div className="error">{error}</div>}
 
       <div className="controls">
+        <div className="stats-grid">
+          <div className="stat-card">
+            <span>Total Patients</span>
+            <h2>{dataset?.patients.length ?? 0}</h2>
+          </div>
+
+          <div className="stat-card">
+            <span>Total Providers</span>
+            <h2>{dataset?.providers.length ?? 0}</h2>
+          </div>
+
+          <div className="stat-card">
+            <span>Patient Groups</span>
+            <h2>{groups.length}</h2>
+          </div>
+
+          <div className="stat-card">
+            <span>Selected Policies</span>
+            <h2>{selected.length}</h2>
+          </div>
+
+        </div>
         <DatasetPanel dataset={dataset} onDataset={onDataset} onError={setError} />
         <PolicyPanel
           dataset={dataset}
