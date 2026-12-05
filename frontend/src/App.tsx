@@ -64,29 +64,30 @@ export default function App() {
 
       {error && <div className="error">{error}</div>}
 
-      <div className="controls">
-        <div className="stats-grid">
-          <div className="stat-card">
-            <span>Total Patients</span>
-            <h2>{dataset?.patients.length ?? 0}</h2>
-          </div>
-
-          <div className="stat-card">
-            <span>Total Providers</span>
-            <h2>{dataset?.providers.length ?? 0}</h2>
-          </div>
-
-          <div className="stat-card">
-            <span>Patient Groups</span>
-            <h2>{groups.length}</h2>
-          </div>
-
-          <div className="stat-card">
-            <span>Selected Policies</span>
-            <h2>{selected.length}</h2>
-          </div>
-
+      <div className="stats-grid">
+        <div className="stat-card">
+          <span>Total Patients</span>
+          <h2>{dataset?.patients.length ?? 0}</h2>
         </div>
+
+        <div className="stat-card">
+          <span>Total Providers</span>
+          <h2>{dataset?.providers.length ?? 0}</h2>
+        </div>
+
+        <div className="stat-card">
+          <span>Patient Groups</span>
+          <h2>{groups.length}</h2>
+        </div>
+
+        <div className="stat-card">
+          <span>Selected Policies</span>
+          <h2>{selected.length}</h2>
+        </div>
+
+      </div>
+
+      <div className="controls">
         <DatasetPanel dataset={dataset} onDataset={onDataset} onError={setError} />
         <PolicyPanel
           dataset={dataset}
@@ -99,6 +100,18 @@ export default function App() {
           running={running}
         />
       </div>
+
+      {!response && (
+        <section className="panel empty-results">
+          <h2>Simulation Results</h2>
+
+          <p className="muted">
+            {running
+              ? "Running simulation..."
+              : "Run a simulation to view scheduling results, performance metrics, and fairness comparisons."}
+          </p>
+        </section>
+      )}
 
       {response && dataset && (
         <>
