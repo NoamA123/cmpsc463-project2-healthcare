@@ -54,12 +54,38 @@ export default function App() {
 
   return (
     <main>
-      <header>
-        <h1>Fair Appointment Scheduler</h1>
-        <p className="muted">Schedule a simulated clinic under several policies and compare efficiency and fairness.</p>
+      <header className="dashboard-header">
+        <h1>Fair Appointment Scheduler and Policy Simulator</h1>
+        <p>
+          Compare healthcare scheduling efficiency and fairness
+          across patient groups.
+        </p>
       </header>
 
       {error && <div className="error">{error}</div>}
+
+      <div className="stats-grid">
+        <div className="stat-card">
+          <span>Total Patients</span>
+          <h2>{dataset?.patients.length ?? 0}</h2>
+        </div>
+
+        <div className="stat-card">
+          <span>Total Providers</span>
+          <h2>{dataset?.providers.length ?? 0}</h2>
+        </div>
+
+        <div className="stat-card">
+          <span>Patient Groups</span>
+          <h2>{groups.length}</h2>
+        </div>
+
+        <div className="stat-card">
+          <span>Selected Policies</span>
+          <h2>{selected.length}</h2>
+        </div>
+
+      </div>
 
       <div className="controls">
         <DatasetPanel dataset={dataset} onDataset={onDataset} onError={setError} />
@@ -74,6 +100,18 @@ export default function App() {
           running={running}
         />
       </div>
+
+      {!response && (
+        <section className="panel empty-results">
+          <h2>Simulation Results</h2>
+
+          <p className="muted">
+            {running
+              ? "Running simulation..."
+              : "Run a simulation to view scheduling results, performance metrics, and fairness comparisons."}
+          </p>
+        </section>
+      )}
 
       {response && dataset && (
         <>

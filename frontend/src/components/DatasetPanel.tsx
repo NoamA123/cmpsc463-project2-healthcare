@@ -31,7 +31,7 @@ export function DatasetPanel({ dataset, onDataset, onError }: Props) {
 
   return (
     <section className="panel">
-      <h2>1. Dataset</h2>
+      <h2>1. Dataset Configuration</h2>
 
       <label>
         Sample:{" "}
