@@ -16,7 +16,16 @@ from fairsched.analytics.generator import generate
 from fairsched.io import SAMPLES_DIR, list_samples, load_dataset
 from fairsched.scheduling.brute_force import MAX_BRUTE_FORCE_PATIENTS
 from fairsched.scheduling.policies import POLICY_DESCRIPTIONS
-from fairsched.schema import SCHEMA_VERSION, Dataset, GeneratorParams, PolicyName, SimulationRequest, SimulationResponse
+from fairsched.schema import (
+    SCHEMA_VERSION,
+    Dataset,
+    GeneratorParams,
+    PolicyName,
+    RebookRequest,
+    RebookResponse,
+    SimulationRequest,
+    SimulationResponse,
+)
 
 app = FastAPI(title="Fair Appointment Scheduler", version=SCHEMA_VERSION)
 app.add_middleware(
@@ -76,5 +85,21 @@ def simulate(req: SimulationRequest) -> SimulationResponse:
         raise HTTPException(422, f"optimal policy supports at most {MAX_BRUTE_FORCE_PATIENTS} patients")
     try:
         return engine.run_simulation(req)
+    except NotImplementedError as e:
+        raise HTTPException(501, f"not implemented yet: {e}") from e
+
+
+@app.post("/api/rebook")
+def rebook(req: RebookRequest) -> RebookResponse:
+    patient_ids = {p.id for p in req.dataset.patients}
+    provider_ids = {p.id for p in req.dataset.providers}
+    booked = [a.patient_id for a in req.schedule.appointments]
+    if len(booked) != len(set(booked)):
+        raise HTTPException(422, "schedule books the same patient more than once")
+    for a in req.schedule.appointments:
+        if a.patient_id not in patient_ids or a.provider_id not in provider_ids:
+            raise HTTPException(422, f"schedule references unknown patient/provider: {a.patient_id}/{a.provider_id}")
+    try:
+        return engine.run_rebooking(req)
     except NotImplementedError as e:
         raise HTTPException(501, f"not implemented yet: {e}") from e

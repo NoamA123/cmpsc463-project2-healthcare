@@ -22,18 +22,54 @@ class HashTable(Generic[K, V]):
 
     def put(self, key: K, value: V) -> None:
         """Insert or overwrite. Resize (double) when load factor exceeds max_load."""
-        raise NotImplementedError
+        bucket = self._buckets[self._index(key)]
+        for i, (k, _) in enumerate(bucket):
+            if k == key:
+                bucket[i] = (key, value)  # overwrite; size unchanged
+                return
+        bucket.append((key, value))
+        self._size += 1
+        if self._size > len(self._buckets) * self._max_load:
+            self._resize(len(self._buckets) * 2)
 
     def get(self, key: K) -> V:
         """Raises KeyError if missing."""
-        raise NotImplementedError
+        bucket = self._buckets[self._index(key)]
+        for k, v in bucket:
+            if k == key:
+                return v
+        raise KeyError(f"Key {key} not found")
 
     def remove(self, key: K) -> V:
         """Remove and return the value. Raises KeyError if missing."""
-        raise NotImplementedError
+        bucket = self._buckets[self._index(key)]
+        for i, (k, v) in enumerate(bucket):
+            if k == key:
+                del bucket[i]
+                self._size -= 1
+                return v
+        raise KeyError(f"Key {key} not found")
 
     def __contains__(self, key: object) -> bool:
-        raise NotImplementedError
+        try:
+            self.get(key)
+            return True
+        except KeyError:
+            return False
 
     def keys(self) -> Iterator[K]:
-        raise NotImplementedError
+        for bucket in self._buckets:
+            for k, _ in bucket:
+                yield k
+
+    def _index(self, key: K) -> int:
+        """Private helper to get the index of the bucket for a given key."""
+        return hash(key) % len(self._buckets)
+
+    def _resize(self, new_capacity: int) -> None:
+        """Resize the hash table to a new capacity. Convention is to double the capacity."""
+        new_buckets = [[] for _ in range(new_capacity)]
+        for bucket in self._buckets:
+            for key, value in bucket:
+                new_buckets[hash(key) % new_capacity].append((key, value))
+        self._buckets = new_buckets

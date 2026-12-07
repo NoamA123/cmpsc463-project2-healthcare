@@ -16,6 +16,7 @@ Conventions
 from __future__ import annotations
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -220,6 +221,49 @@ class SimulationResponse(_Model):
     dataset_name: str
     weights: WeightConfig
     results: list[PolicyResult]
+
+
+# --------------------------------------------------------------------------- #
+# Cancellations and rebooking
+# --------------------------------------------------------------------------- #
+
+
+class RebookAction(_Model):
+    type: Literal["cancel", "rebook"]
+    patient_id: str
+    not_before: int = Field(default=0, ge=0, description="rebook only: earliest allowed start time.")
+
+
+class RebookRequest(_Model):
+    """The API keeps no state: send the schedule to modify (e.g. the last one it returned)."""
+
+    dataset: Dataset
+    schedule: Schedule
+    actions: list[RebookAction] = Field(min_length=1, description="Applied in order.")
+    weights: WeightConfig = Field(default_factory=WeightConfig)
+    top_k: int = Field(default=5, ge=1)
+
+
+class ActionOutcome(_Model):
+    action: RebookAction
+    ok: bool
+    appointment: Appointment | None = Field(
+        default=None, description="cancel: the removed appointment; rebook: the new one."
+    )
+    message: str
+
+
+class FreeSlot(_Model):
+    provider_id: str
+    start: int
+    end: int
+
+
+class RebookResponse(_Model):
+    schema_version: str = SCHEMA_VERSION
+    result: PolicyResult = Field(description="Updated schedule with recomputed metrics.")
+    outcomes: list[ActionOutcome] = Field(description="One per action, same order.")
+    free_slots: list[FreeSlot] = Field(description="Open time after all actions, by provider then start.")
 
 
 class BenchmarkRecord(_Model):

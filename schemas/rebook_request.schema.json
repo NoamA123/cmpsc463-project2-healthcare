@@ -1,0 +1,336 @@
+{
+  "$defs": {
+    "Appointment": {
+      "additionalProperties": false,
+      "properties": {
+        "patient_id": {
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "provider_id": {
+          "title": "Provider Id",
+          "type": "string"
+        },
+        "start": {
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "title": "End",
+          "type": "integer"
+        },
+        "wait": {
+          "title": "Wait",
+          "type": "integer"
+        },
+        "order": {
+          "description": "0-based rank of the appointment by (start, provider_id).",
+          "title": "Order",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "patient_id",
+        "provider_id",
+        "start",
+        "end",
+        "wait",
+        "order"
+      ],
+      "title": "Appointment",
+      "type": "object"
+    },
+    "Dataset": {
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/DatasetMeta"
+        },
+        "providers": {
+          "items": {
+            "$ref": "#/$defs/Provider"
+          },
+          "minItems": 1,
+          "title": "Providers",
+          "type": "array"
+        },
+        "patients": {
+          "items": {
+            "$ref": "#/$defs/Patient"
+          },
+          "title": "Patients",
+          "type": "array"
+        }
+      },
+      "required": [
+        "meta",
+        "providers",
+        "patients"
+      ],
+      "title": "Dataset",
+      "type": "object"
+    },
+    "DatasetMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "horizon": {
+          "description": "Length of the simulated day in minutes.",
+          "exclusiveMinimum": 0,
+          "title": "Horizon",
+          "type": "integer"
+        },
+        "groups": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Groups",
+          "type": "array"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "horizon",
+        "groups"
+      ],
+      "title": "DatasetMeta",
+      "type": "object"
+    },
+    "Patient": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique id, e.g. \"P0001\".",
+          "title": "Id",
+          "type": "string"
+        },
+        "arrival_time": {
+          "description": "Minutes since clinic opens.",
+          "minimum": 0,
+          "title": "Arrival Time",
+          "type": "integer"
+        },
+        "visit_length": {
+          "description": "Visit duration in minutes.",
+          "exclusiveMinimum": 0,
+          "title": "Visit Length",
+          "type": "integer"
+        },
+        "urgency": {
+          "description": "1 = routine, 5 = critical.",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Urgency",
+          "type": "integer"
+        },
+        "group": {
+          "description": "Insurance/income group; must appear in meta.groups.",
+          "title": "Group",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "arrival_time",
+        "visit_length",
+        "urgency",
+        "group"
+      ],
+      "title": "Patient",
+      "type": "object"
+    },
+    "PolicyName": {
+      "enum": [
+        "fifo",
+        "sjf",
+        "urgency",
+        "wspt",
+        "optimal"
+      ],
+      "title": "PolicyName",
+      "type": "string"
+    },
+    "Provider": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique id, e.g. \"D01\".",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "shift_start": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Shift Start",
+          "type": "integer"
+        },
+        "shift_end": {
+          "description": "A provider may not START a visit at or after this time.",
+          "exclusiveMinimum": 0,
+          "title": "Shift End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "shift_end"
+      ],
+      "title": "Provider",
+      "type": "object"
+    },
+    "RebookAction": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "cancel",
+            "rebook"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "patient_id": {
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "not_before": {
+          "default": 0,
+          "description": "rebook only: earliest allowed start time.",
+          "minimum": 0,
+          "title": "Not Before",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "patient_id"
+      ],
+      "title": "RebookAction",
+      "type": "object"
+    },
+    "Schedule": {
+      "additionalProperties": false,
+      "description": "What a scheduler produces, before analytics.",
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/PolicyName"
+        },
+        "appointments": {
+          "items": {
+            "$ref": "#/$defs/Appointment"
+          },
+          "title": "Appointments",
+          "type": "array"
+        },
+        "unserved": {
+          "description": "Patient ids never seen, in arrival order.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unserved",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy",
+        "appointments",
+        "unserved"
+      ],
+      "title": "Schedule",
+      "type": "object"
+    },
+    "WeightConfig": {
+      "additionalProperties": false,
+      "description": "weight(p, t) = urgency ** urgency_power * group_multipliers.get(group, 1)\n+ aging_rate * (t - arrival_time)",
+      "properties": {
+        "urgency_power": {
+          "default": 1.0,
+          "minimum": 0,
+          "title": "Urgency Power",
+          "type": "number"
+        },
+        "group_multipliers": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Group Multipliers",
+          "type": "object"
+        },
+        "aging_rate": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Aging Rate",
+          "type": "number"
+        }
+      },
+      "title": "WeightConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The API keeps no state: send the schedule to modify (e.g. the last one it returned).",
+  "properties": {
+    "dataset": {
+      "$ref": "#/$defs/Dataset"
+    },
+    "schedule": {
+      "$ref": "#/$defs/Schedule"
+    },
+    "actions": {
+      "description": "Applied in order.",
+      "items": {
+        "$ref": "#/$defs/RebookAction"
+      },
+      "minItems": 1,
+      "title": "Actions",
+      "type": "array"
+    },
+    "weights": {
+      "$ref": "#/$defs/WeightConfig"
+    },
+    "top_k": {
+      "default": 5,
+      "minimum": 1,
+      "title": "Top K",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dataset",
+    "schedule",
+    "actions"
+  ],
+  "title": "RebookRequest",
+  "type": "object"
+}

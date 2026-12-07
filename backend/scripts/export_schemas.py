@@ -16,6 +16,8 @@ MODELS = {
     "generator_params": schema.GeneratorParams,
     "simulation_request": schema.SimulationRequest,
     "simulation_response": schema.SimulationResponse,
+    "rebook_request": schema.RebookRequest,
+    "rebook_response": schema.RebookResponse,
     "benchmark_record": schema.BenchmarkRecord,
 }
 

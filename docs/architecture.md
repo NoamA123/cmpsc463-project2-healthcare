@@ -16,7 +16,7 @@ flowchart LR
 
 ## Why this split
 
-* **Python core package (`fairsched`) with no web code in it.** The course is
+* **Python core package (`fairsched`) with no web code in it.** CMPSC 463 is
   about the algorithms, so they live in a plain package that can be unit tested,
   benchmarked, and run from scripts without starting a server.
 * **FastAPI as a thin HTTP layer.** It validates every request against the same
@@ -69,6 +69,7 @@ prove nothing is using the reference), or `reference` to force it.
 |   GET  | `/api/datasets/{name}`   | → `Dataset`                                  |
 |  POST  | `/api/datasets/generate` |   `GeneratorParams` → `Dataset`              |
 |  POST  | `/api/simulate`          |   `SimulationRequest` → `SimulationResponse` |
+|  POST  | `/api/rebook`            |   `RebookRequest` → `RebookResponse`         |
 
 Errors: `404` unknown sample, `422` invalid input (including `optimal` on more
 than 8 patients), `501` a module is unimplemented while `FAIRSCHED_ENGINE=team`.
