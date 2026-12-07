@@ -134,6 +134,42 @@ export interface SimulationResponse {
   results: PolicyResult[];
 }
 
+// Cancellations and rebooking. The API keeps no state: always send the latest schedule.
+
+export interface RebookAction {
+  type: "cancel" | "rebook";
+  patient_id: string;
+  not_before?: number; // rebook only: earliest allowed start (default 0)
+}
+
+export interface RebookRequest {
+  dataset: Dataset;
+  schedule: Schedule;
+  actions: RebookAction[]; // applied in order
+  weights?: WeightConfig;
+  top_k?: number;
+}
+
+export interface ActionOutcome {
+  action: RebookAction;
+  ok: boolean;
+  appointment: Appointment | null; // cancel: the removed one; rebook: the new one
+  message: string; // human-readable, safe to show in the UI
+}
+
+export interface FreeSlot {
+  provider_id: string;
+  start: number;
+  end: number;
+}
+
+export interface RebookResponse {
+  schema_version: string;
+  result: PolicyResult; // updated schedule + recomputed metrics
+  outcomes: ActionOutcome[]; // one per action, same order
+  free_slots: FreeSlot[];
+}
+
 export interface PolicyInfo {
   name: PolicyName;
   description: string;

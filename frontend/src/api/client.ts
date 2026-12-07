@@ -1,4 +1,12 @@
-import type { Dataset, GeneratorParams, PolicyInfo, SimulationRequest, SimulationResponse } from "./types";
+import type {
+  Dataset,
+  GeneratorParams,
+  PolicyInfo,
+  RebookRequest,
+  RebookResponse,
+  SimulationRequest,
+  SimulationResponse,
+} from "./types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -21,4 +29,5 @@ export const api = {
     request<Dataset>("/datasets/generate", { method: "POST", body: JSON.stringify(params) }),
   simulate: (req: SimulationRequest) =>
     request<SimulationResponse>("/simulate", { method: "POST", body: JSON.stringify(req) }),
+  rebook: (req: RebookRequest) => request<RebookResponse>("/rebook", { method: "POST", body: JSON.stringify(req) }),
 };

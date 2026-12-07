@@ -110,6 +110,49 @@ Validation: unique patient and provider ids, every `patient.group` listed in
 * `total_weighted_wait = Σ weight(p, start) · wait` over served patients.
 * `provider_utilization = busy minutes / shift minutes`.
 
+## Cancellations and rebooking: `RebookRequest` → `RebookResponse`
+
+The API keeps no state, so the request carries the schedule to modify
+(usually `results[i].schedule` from `/api/simulate`, or the `result.schedule`
+from the previous `/api/rebook` call).
+
+```json
+{
+  "dataset": { "...": "Dataset" },
+  "schedule": { "...": "Schedule" },
+  "actions": [
+    { "type": "cancel", "patient_id": "P06" },
+    { "type": "rebook", "patient_id": "P06", "not_before": 40 }
+  ],
+  "weights": { "...": "optional, used for metrics" }
+}
+```
+
+Response:
+
+```json
+{
+  "result": { "...": "PolicyResult with the updated schedule and recomputed metrics" },
+  "outcomes": [
+    { "action": { "type": "cancel", "patient_id": "P06", "not_before": 0 }, "ok": true,
+      "appointment": { "patient_id": "P06", "provider_id": "D02", "start": 35, "end": 50, "wait": 15, "order": 5 },
+      "message": "Cancelled P06; D02 is free 35-50." },
+    { "action": { "type": "rebook", "patient_id": "P06", "not_before": 40 }, "ok": true,
+      "appointment": { "patient_id": "P06", "provider_id": "D02", "start": 40, "end": 55, "wait": 20, "order": 5 },
+      "message": "Rebooked P06 with D02 at 40-55 (wait 20)." }
+  ],
+  "free_slots": [{ "provider_id": "D02", "start": 35, "end": 40 }]
+}
+```
+
+Rules (see `backend/fairsched/scheduling/rebooking.py`): free slots stay
+inside shifts; adjacent free slots merge; a rebooked visit fits entirely in one
+slot, never starts before the patient's arrival or `not_before`, and goes to
+the earliest start across providers (ties by `provider_id`). A failed action
+(nothing to cancel, already booked, nothing fits) returns `ok: false` with a
+message instead of an HTTP error, and the remaining actions still run.
+`422` means the schedule doesn't match the dataset.
+
 ## Benchmarks: `BenchmarkRecord[]`
 
 `backend/benchmarks/results/latest.json`:

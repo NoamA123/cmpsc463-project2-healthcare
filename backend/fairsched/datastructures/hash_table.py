@@ -29,6 +29,8 @@ class HashTable(Generic[K, V]):
                 return
         bucket.append((key, value))
         self._size += 1
+        if self._size > len(self._buckets) * self._max_load:
+            self._resize(len(self._buckets) * 2)
 
     def get(self, key: K) -> V:
         """Raises KeyError if missing."""

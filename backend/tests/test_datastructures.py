@@ -50,6 +50,9 @@ def test_slot_tree_queries():
     assert tree.earliest_at_or_after(11) == Slot(30, 50, "D01")
     assert tree.earliest_at_or_after(0, min_length=15) == Slot(30, 50, "D01")
     assert tree.earliest_at_or_after(81) is None
+    assert tree.latest_before(30) == Slot(10, 15, "D01")
+    assert tree.latest_before(31) == Slot(30, 50, "D01")
+    assert tree.latest_before(10) is None
     tree.delete(Slot(30, 50, "D01"))
     assert tree.earliest_at_or_after(11) == Slot(50, 60, "D01")
     with pytest.raises(KeyError):

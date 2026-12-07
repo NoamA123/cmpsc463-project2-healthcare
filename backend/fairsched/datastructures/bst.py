@@ -114,6 +114,18 @@ class SlotTree:
                 node = node.right
         return None
 
+    def latest_before(self, t: int) -> Slot | None:
+        """Slot with the largest start < t, or None."""
+        best = None
+        node = self._root
+        while node is not None:
+            if node.slot.start < t:
+                best = node.slot
+                node = node.right
+            else:
+                node = node.left
+        return best
+
     def in_order(self) -> list[Slot]:
         """Return a list of slots in order of start time."""
         result: list[Slot] = []

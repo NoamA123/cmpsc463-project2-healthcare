@@ -69,6 +69,7 @@ prove nothing is using the reference), or `reference` to force it.
 |   GET  | `/api/datasets/{name}`   | → `Dataset`                                  |
 |  POST  | `/api/datasets/generate` |   `GeneratorParams` → `Dataset`              |
 |  POST  | `/api/simulate`          |   `SimulationRequest` → `SimulationResponse` |
+|  POST  | `/api/rebook`            |   `RebookRequest` → `RebookResponse`         |
 
 Errors: `404` unknown sample, `422` invalid input (including `optimal` on more
 than 8 patients), `501` a module is unimplemented while `FAIRSCHED_ENGINE=team`.
