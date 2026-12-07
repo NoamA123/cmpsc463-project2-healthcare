@@ -7,6 +7,8 @@ import { GanttChart } from "./components/GanttChart";
 import { GroupWaitChart } from "./components/GroupWaitChart";
 import { PolicyComparison } from "./components/PolicyComparison";
 import { PolicyPanel } from "./components/PolicyPanel";
+import { AppointmentPanel } from "./components/AppointmentPanel";
+import type { RebookAction, ActionOutcome } from "./api/types";
 
 const DEFAULT_WEIGHTS: WeightConfig = { urgency_power: 1, group_multipliers: {}, aging_rate: 0 };
 
@@ -19,6 +21,14 @@ export default function App() {
   const [ganttPolicy, setGanttPolicy] = useState<PolicyName | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  const [originalResponse, setOriginalResponse] =
+    useState<SimulationResponse | null>(null);
+
+  const [outcomes, setOutcomes] =
+    useState<ActionOutcome[]>([]);
+
+  const [rebooking, setRebooking] = useState(false);
 
   useEffect(() => {
     api.policies().then(setPolicies).catch((e) => setError(String(e)));
@@ -27,6 +37,8 @@ export default function App() {
   const onDataset = useCallback((d: Dataset) => {
     setDataset(d);
     setResponse(null);
+    setOriginalResponse(null);
+    setOutcomes([]);
     setError(null);
   }, []);
 
@@ -41,6 +53,8 @@ export default function App() {
     try {
       const res = await api.simulate({ dataset, policies: runnable, weights });
       setResponse(res);
+      setOriginalResponse(res);
+      setOutcomes([]);
       setGanttPolicy(res.results[0]?.policy ?? null);
     } catch (e) {
       setError(String(e));
@@ -51,6 +65,48 @@ export default function App() {
 
   const ganttResult = response?.results.find((r) => r.policy === ganttPolicy);
   const groups = dataset?.meta.groups ?? [];
+
+  const handleAppointment = async (action: RebookAction) => {
+    if (!dataset || !ganttResult || !response) return;
+
+    setRebooking(true);
+    setError(null);
+    setOutcomes([]);
+
+    try {
+      const res = await api.rebook({
+        dataset,
+        schedule: ganttResult.schedule,
+        actions: [action],
+        weights: response.weights
+      });
+
+      setResponse((previous) => {
+        if (!previous) return previous;
+
+        return {
+          ...previous,
+          results: previous.results.map((result) =>
+            result.policy === res.result.policy
+              ? res.result
+              : result
+          )
+        };
+      });
+
+      setOutcomes(res.outcomes);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setRebooking(false);
+    }
+  };
+
+  const resetSimulation = () => {
+    setResponse(originalResponse);
+    setOutcomes([]);
+    setError(null);
+  };
 
   return (
     <main>
@@ -97,7 +153,7 @@ export default function App() {
           weights={weights}
           onWeights={setWeights}
           onRun={run}
-          running={running}
+          running={running || rebooking}
         />
       </div>
 
@@ -119,13 +175,32 @@ export default function App() {
             <h2>Schedule timeline</h2>
             <div className="tabs">
               {response.results.map((r) => (
-                <button key={r.policy} className={r.policy === ganttPolicy ? "active" : ""} onClick={() => setGanttPolicy(r.policy)}>
+                <button
+                  key={r.policy}
+                  className={r.policy === ganttPolicy ? "active" : ""}
+                  disabled={rebooking || running}
+                  onClick={() => {
+                    setGanttPolicy(r.policy);
+                    setOutcomes([]);
+                  }}
+                >
                   {r.policy}
                 </button>
               ))}
             </div>
             {ganttResult && <GanttChart dataset={dataset} result={ganttResult} />}
           </section>
+          
+          {ganttResult && (
+            <AppointmentPanel
+              key={ganttResult.policy}
+              result={ganttResult}
+              busy={rebooking || running}
+              outcomes={outcomes}
+              onAction={handleAppointment}
+              onReset={resetSimulation}
+            />
+          )}
 
           <section className="panel">
             <h2>Policy comparison</h2>

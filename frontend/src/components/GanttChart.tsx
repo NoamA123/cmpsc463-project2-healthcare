@@ -30,6 +30,15 @@ export function GanttChart({ dataset, result }: { dataset: Dataset; result: Poli
             <text x={4} y={ROW_H / 2 + 4} fontSize={12}>
               {pr.name}
             </text>
+            <rect
+              x={x(pr.shift_start)}
+              y={4}
+              width={Math.max(0, x(pr.shift_end) - x(pr.shift_start))}
+              height={ROW_H - 8}
+              fill="#e0e0e0"
+            >
+              <title>Provider availability</title>
+            </rect>
             {result.schedule.appointments
               .filter((a) => a.provider_id === pr.id)
               .map((a) => {
@@ -54,6 +63,9 @@ export function GanttChart({ dataset, result }: { dataset: Dataset; result: Poli
         ))}
       </svg>
       <div className="legend">
+        <span>
+          <i style={{ background: "#e0e0e0" }} /> Available
+        </span>
         {groups.map((g) => (
           <span key={g}>
             <i style={{ background: colorFor(g, groups) }} /> {g}
