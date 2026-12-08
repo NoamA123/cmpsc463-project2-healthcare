@@ -45,7 +45,7 @@ Integration with A's and B's modules, and the final demo flow
 
 Project report: https://docs.google.com/document/d/1waoYEy05nz-PUNVFp-cla_bti6NIjoBVk1uNddRxCd4/edit?usp=sharing
 
-Demo: TODO
+Demo: https://drive.google.com/file/d/1_oNe-Sw9QUJGGY9FtfNVozG_byLJIrVl/view
 
 ## Repository layout
 
